@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: 90vh;
+        }
+        
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: #95a5a6;
+            font-size: 12px;
+        }
+        
+        .sticky-total {
+            position: sticky;
+            top: 0;
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        
+        .total-amount {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+        
+        .total-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section-title {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #3498db;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: #fff;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .field-row {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.2s;
+            border: 1px solid #eee;
+        }
+        
+        .field-row:hover {
+            border-color: #ddd;
+        }
+        
+        .field-name-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .field-name {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .field-config {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .field-type {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .field-value {
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+            align-self: flex-end;
+            font-size: 14px;
+        }
+        
+        .remove-btn:hover {
+            background: #c0392b;
+        }
+        
+        .add-field-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+            border: 1px solid #2980b9;
+        }
+        
+        .add-field-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+        }
+        
+        footer {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .copyright {
+            font-style: italic;
+            font-size: 12px;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 4px;
+            min-height: 16px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                min-height: 100vh;
+                border-radius: 0;
+            }
+            
+            .sticky-total {
+                position: sticky;
+                top: 0;
+            }
+            
+            .field-row {
+                flex-direction: column;
+            }
+            
+            .field-config {
+                flex-direction: column;
+            }
+            
+            .remove-btn {
+                align-self: flex-end;
+            }
+            
+            footer {
+                position: sticky;
+                bottom: 0;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 20px;
+            }
+            
+            .total-amount {
+                font-size: 22px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Price Calculator</h1>
+            <div class="subtitle">Dynamic Pricing Tool</div>
+        </header>
+        
+        <div class="sticky-total">
+            <div class="total-label">Total Amount</div>
+            <div class="total-amount" id="totalAmount">₹ 0.00</div>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">Base Cost</h2>
+                <div class="form-group">
+                    <label for="baseCost">Enter base cost (₹)</label>
+                    <input type="number" id="baseCost" min="0" step="0.01" value="0.00" placeholder="0.00">
+                    <div class="error" id="baseCostError"></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">Additional Fields</h2>
+                <div id="fieldsContainer">
+                    <!-- Fields will be added here dynamically -->
+                </div>
+                <button class="add-field-btn" id="addFieldBtn">+ Add Field</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p class="copyright">made with love by Athfal | © <span id="currentYear"></span></p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const baseCostInput = document.getElementById('baseCost');
+            const fieldsContainer = document.getElementById('fieldsContainer');
+            const addFieldBtn = document.getElementById('addFieldBtn');
+            const totalAmount = document.getElementById('totalAmount');
+            const baseCostError = document.getElementById('baseCostError');
+            const currentYearSpan = document.getElementById('currentYear');
+            
+            // Set current year in footer
+            const currentYear = new Date().getFullYear();
+            currentYearSpan.textContent = currentYear;
+            
+            // Initialize fields array
+            let fields = [];
+            let fieldCounter = 0;
+            
+            // Format Indian Rupees function
+            function formatINR(num) {
+                return new Intl.NumberFormat('en-IN', { 
+                    style: 'currency', 
+                    currency: 'INR' 
+                }).format(num);
+            }
+            
+            // Calculate total
+            function calculateTotal() {
+                let base = parseFloat(baseCostInput.value) || 0;
+                let total = base;
+                
+                fields.forEach(field => {
+                    const value = parseFloat(field.valueInput.value) || 0;
+                    const type = field.typeSelect.value;
+                    
+                    if (type === 'flat') {
+                        total += value;
+                    } else if (type === 'percentBase') {
+                        total += (base * value) / 100;
+                    } else if (type === 'percentTotal') {
+                        total += (total * value) / 100;
+                    }
+                });
+                
+                totalAmount.textContent = formatINR(total);
+            }
+            
+            // Validate base cost
+            function validateBaseCost() {
+                const value = baseCostInput.value;
+                if (value === '' || isNaN(value) || parseFloat(value) < 0) {
+                    baseCostError.textContent = 'Please enter a valid non-negative number';
+                    baseCostInput.style.borderColor = '#e74c3c';
+                    return false;
+                } else {
+                    baseCostError.textContent = '';
+                    baseCostInput.style.borderColor = '#ddd';
+                    return true;
+                }
+            }
+            
+            // Create field row
+            function createFieldRow(name = '') {
+                fieldCounter++;
+                const fieldName = name || `Field ${fieldCounter}`;
+                
+                const fieldRow = document.createElement('div');
+                fieldRow.className = 'field-row';
+                fieldRow.innerHTML = `
+                    <div class="field-name-row">
+                        <label>Field Name</label>
+                        <input type="text" class="field-name" placeholder="Enter field name" value="${fieldName}">
+                    </div>
+                    <div class="field-config">
+                        <label>Calculation Type</label>
+                        <select class="field-type">
+                            <option value="flat">Flat Amount</option>
+                            <option value="percentBase">% of Base</option>
+                            <option value="percentTotal">% of Running Total</option>
+                        </select>
+                    </div>
+                    <div class="field-config">
+                        <label>Value</label>
+                        <input type="number" class="field-value" placeholder="Value" min="0" step="0.01">
+                    </div>
+                    <button type="button" class="remove-btn">✕</button>
+                `;
+                
+                // Add event listeners
+                const valueInput = fieldRow.querySelector('.field-value');
+                const typeSelect = fieldRow.querySelector('.field-type');
+                const nameInput = fieldRow.querySelector('.field-name');
+                const removeBtn = fieldRow.querySelector('.remove-btn');
+                
+                valueInput.addEventListener('input', calculateTotal);
+                typeSelect.addEventListener('change', calculateTotal);
+                nameInput.addEventListener('input', function() {
+                    // Optional: you could add validation for field name here
+                });
+                
+                removeBtn.addEventListener('click', function() {
+                    fieldRow.remove();
+                    fields = fields.filter(f => f.row !== fieldRow);
+                    calculateTotal();
+                });
+                
+                // Store field reference
+                fields.push({
+                    row: fieldRow,
+                    valueInput: valueInput,
+                    typeSelect: typeSelect,
+                    nameInput: nameInput
+                });
+                
+                fieldsContainer.appendChild(fieldRow);
+                calculateTotal();
+                
+                // Focus on the new field name input
+                setTimeout(() => {
+                    nameInput.focus();
+                }, 100);
+            }
+            
+            // Event listeners
+            baseCostInput.addEventListener('input', function() {
+                if (validateBaseCost()) {
+                    calculateTotal();
+                }
+            });
+            
+            baseCostInput.addEventListener('blur', validateBaseCost);
+            
+            addFieldBtn.addEventListener('click', function() {
+                createFieldRow();
+            });
+            
+            // Add one default field
+            createFieldRow('Base Adjustment');
+            
+            // Initial calculation
+            validateBaseCost();
+            calculateTotal();
+        });
+    </script>
+</body>
+</html>
